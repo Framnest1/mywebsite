@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FarmNest — Find & Book Farmhouses Across India</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green: #2D5016;
+    --green-mid: #4A7C2F;
+    --green-light: #7AB648;
+    --cream: #F7F2E8;
+    --earth: #C4873A;
+    --earth-light: #E8B97A;
+    --dark: #1A1A14;
+    --text: #3A3A2E;
+    --muted: #8A8A78;
+    --white: #FFFFFF;
+    --card-bg: #FDFAF4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(247,242,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(74,124,47,0.15);
+    transition: all 0.3s;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight: 900;
+    color: var(--green);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--earth); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--text);
+    font-size: 15px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green-mid); }
+  .nav-cta {
+    background: var(--green);
+    color: white !important;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-weight: 600 !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--green-mid) !important; color: white !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1e3a0f 0%, #2D5016 40%, #4A7C2F 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234A7C2F' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--earth-light);
+    padding: 8px 20px; border-radius: 100px;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 88px);
+    font-weight: 900; color: white;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .hero h1 em { color: var(--earth-light); font-style: italic; }
+  .hero p {
+    font-size: 18px; color: rgba(255,255,255,0.75);
+    max-width: 560px; line-height: 1.7;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  /* SEARCH BOX */
+  .search-box {
+    background: white;
+    border-radius: 20px;
+    padding: 8px;
+    display: flex; flex-wrap: wrap; gap: 4px;
+    max-width: 780px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .search-field {
+    flex: 1; min-width: 160px;
+    padding: 14px 20px;
+    border: none; outline: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--text);
+    border-radius: 14px;
+  }
+  .search-field::placeholder { color: var(--muted); }
+  .search-divider {
+    width: 1px; background: #E8E4DC;
+    margin: 8px 0; align-self: stretch;
+  }
+  .search-btn {
+    background: var(--earth);
+    color: white;
+    border: none; cursor: pointer;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: #b5742e; transform: scale(1.02); }
+
+  /* STATS */
+  .stats {
+    display: flex; gap: 48px; flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 56px;
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 900;
+    color: white; line-height: 1;
+  }
+  .stat-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* SECTIONS */
+  section { padding: 100px 48px; }
+  .section-label {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--green-mid); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800; color: var(--dark);
+    line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--muted);
+    max-width: 520px; line-height: 1.7;
+  }
+  .section-header { margin-bottom: 56px; }
+
+  /* FEATURED LISTINGS */
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 28px;
+  }
+  .listing-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(74,124,47,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+  }
+  .listing-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(45,80,22,0.15);
+  }
+  .card-img {
+    height: 220px; width: 100%;
+    object-fit: cover; display: block;
+    background: linear-gradient(135deg, #4A7C2F, #2D5016);
+    position: relative; overflow: hidden;
+  }
+  .card-img-placeholder {
+    height: 220px; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    position: relative;
+  }
+  .card-badge {
+    position: absolute; top: 14px; left: 14px;
+    background: white; color: var(--green);
+    font-size: 12px; font-weight: 700;
+    padding: 5px 12px; border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+  .card-wishlist {
+    position: absolute; top: 14px; right: 14px;
+    background: white; width: 34px; height: 34px;
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 16px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+  }
+  .card-wishlist:hover { transform: scale(1.15); }
+  .card-body { padding: 20px; }
+  .card-location {
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--dark); margin-bottom: 10px;
+    line-height: 1.2;
+  }
+  .card-amenities {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .amenity-tag {
+    font-size: 12px; color: var(--green-mid);
+    background: rgba(74,124,47,0.1);
+    padding: 4px 10px; border-radius: 100px;
+  }
+  .card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid rgba(0,0,0,0.07);
+  }
+  .card-price .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 800; color: var(--dark);
+  }
+  .card-price .per { font-size: 13px; color: var(--muted); }
+  .card-rating {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 14px; font-weight: 600; color: var(--dark);
+  }
+  .book-btn {
+    background: var(--green);
+    color: white; border: none; cursor: pointer;
+    padding: 10px 20px; border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    transition: background 0.2s;
+  }
+  .book-btn:hover { background: var(--green-mid); }
+
+  /* CATEGORIES */
+  .categories { background: var(--dark); }
+  .categories .section-title { color: white; }
+  .categories .section-label { color: var(--earth-light); }
+  .categories .section-sub { color: rgba(255,255,255,0.5); }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .cat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 28px 20px;
+    text-align: center; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .cat-card:hover {
+    background: rgba(74,124,47,0.2);
+    border-color: rgba(122,182,72,0.4);
+    transform: translateY(-4px);
+  }
+  .cat-icon { font-size: 40px; margin-bottom: 12px; }
+  .cat-name {
+    font-weight: 600; color: white;
+    font-size: 15px; margin-bottom: 4px;
+  }
+  .cat-count { font-size: 13px; color: rgba(255,255,255,0.4); }
+
+  /* HOW IT WORKS */
+  .how-it-works { background: white; }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 40px; margin-top: 16px;
+  }
+  .step { text-align: center; }
+  .step-num {
+    width: 60px; height: 60px;
+    background: var(--green);
+    color: white;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 800;
+    margin: 0 auto 20px;
+  }
+  .step h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--dark); margin-bottom: 10px;
+  }
+  .step p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+  /* OWNER CTA */
+  .owner-cta {
+    background: linear-gradient(135deg, var(--earth) 0%, #9B5E1F 100%);
+    color: white; text-align: center;
+    padding: 100px 48px;
+  }
+  .owner-cta .section-title { color: white; }
+  .owner-cta .section-sub { color: rgba(255,255,255,0.75); margin: 0 auto 40px; }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-white {
+    background: white; color: var(--earth);
+    border: none; cursor: pointer;
+    padding: 16px 36px; border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 700;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-outline {
+    background: transparent; color: white;
+    border: 2px solid rgba(255,255,255,0.5);
+    cursor: pointer;
+    padding: 16px 36px; border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 600;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.1); }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--cream); }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .testi-card {
+    background: white;
+    border-radius: 20px; padding: 28px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .testi-stars { color: #F5A623; font-size: 16px; margin-bottom: 14px; }
+  .testi-text {
+    font-size: 15px; line-height: 1.7;
+    color: var(--text); margin-bottom: 20px;
+    font-style: italic;
+  }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%; background: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 16px;
+  }
+  .testi-name { font-weight: 600; color: var(--dark); font-size: 15px; }
+  .testi-loc { font-size: 13px; color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.6);
+    padding: 80px 48px 40px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 60px;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 900;
+    color: white; margin-bottom: 16px;
+  }
+  .footer-logo span { color: var(--earth-light); }
+  .footer-desc { font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+  .footer-social { display: flex; gap: 12px; }
+  .social-btn {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .social-btn:hover { background: rgba(74,124,47,0.4); }
+  .footer-col h4 {
+    color: white; font-weight: 600;
+    font-size: 15px; margin-bottom: 20px;
+  }
+  .footer-col a {
+    display: block; text-decoration: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px; margin-bottom: 10px;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--earth-light); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 28px;
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: gap;
+    font-size: 13px;
+  }
+  .footer-bottom-links { display: flex; gap: 24px; }
+  .footer-bottom-links a {
+    color: rgba(255,255,255,0.4);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-bottom-links a:hover { color: white; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white; border-radius: 24px;
+    padding: 40px; max-width: 520px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    animation: modalIn 0.3s ease;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 800;
+    color: var(--dark); margin-bottom: 8px;
+  }
+  .modal-sub { font-size: 15px; color: var(--muted); margin-bottom: 32px; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block; font-size: 14px; font-weight: 600;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid #E8E4DC;
+    border-radius: 12px; outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--text);
+    background: var(--cream);
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--green-mid);
+  }
+  .form-group textarea { height: 100px; resize: vertical; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .submit-btn {
+    width: 100%; background: var(--green);
+    color: white; border: none; cursor: pointer;
+    padding: 16px; border-radius: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; font-weight: 700;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .submit-btn:hover { background: var(--green-mid); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px;
+    background: var(--cream); border: none; cursor: pointer;
+    border-radius: 50%; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal { position: relative; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 28px; background: var(--cream); padding: 4px; border-radius: 12px; }
+  .tab {
+    flex: 1; padding: 10px; text-align: center;
+    border: none; background: transparent; cursor: pointer;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active { background: white; color: var(--green); font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--dark); color: white;
+    padding: 14px 28px; border-radius: 100px;
+    font-size: 15px; font-weight: 500;
+    z-index: 300; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 64px 20px; }
+    .hero { padding: 100px 20px 60px; }
+    .search-box { flex-direction: column; }
+    .search-divider { display: none; }
+    .stats { gap: 28px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 60px 20px 32px; }
+    .owner-cta { padding: 64px 20px; }
+  }
+
+  /* CITIES SECTION */
+  .cities { background: white; }
+  .cities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .city-card {
+    border-radius: 16px; overflow: hidden;
+    cursor: pointer; position: relative;
+    transition: transform 0.3s;
+  }
+  .city-card:hover { transform: scale(1.03); }
+  .city-bg {
+    height: 140px;
+    display: flex; align-items: flex-end;
+    padding: 16px;
+    background: linear-gradient(135deg, #2D5016, #4A7C2F);
+    position: relative;
+  }
+  .city-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);
+  }
+  .city-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    color: white; position: relative; z-index: 1;
+  }
+  .city-count {
+    font-size: 12px; color: rgba(255,255,255,0.7);
+    position: relative; z-index: 1;
+  }
+  .city-emoji { font-size: 48px; position: absolute; top: 16px; right: 16px; opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="logo">Farm<span>Nest</span></div>
+  <div class="nav-links">
+    <a href="#listings">Browse</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#cities">Destinations</a>
+    <a href="#" onclick="openModal('owner')">List your property</a>
+    <a href="#" class="nav-cta" onclick="openModal('login')">Sign in</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-badge">🌿 India's #1 Farmhouse Rental Platform</div>
+  <h1>Escape the city,<br/><em>find your farm.</em></h1>
+  <p>Book beautiful farmhouses across India — perfect for family getaways, corporate retreats, and unforgettable celebrations.</p>
+
+  <div class="search-box">
+    <input class="search-field" type="text" placeholder="📍 Where? (City, area...)"/>
+    <div class="search-divider"></div>
+    <input class="search-field" type="date" placeholder="Check-in"/>
+    <div class="search-divider"></div>
+    <input class="search-field" type="date" placeholder="Check-out"/>
+    <div class="search-divider"></div>
+    <input class="search-field" type="number" placeholder="👥 Guests" min="1" style="max-width:120px"/>
+    <button class="search-btn" onclick="showToast('🔍 Searching farmhouses...')">
+      Search
+    </button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">Farmhouses Listed</div></div>
+    <div class="stat"><div class="stat-num">28</div><div class="stat-label">Cities Covered</div></div>
+    <div class="stat"><div class="stat-num">52K+</div><div class="stat-label">Happy Guests</div></div>
+    <div class="stat"><div class="stat-num">4.8★</div><div class="stat-label">Avg. Rating</div></div>
+  </div>
+</div>
+
+<!-- FEATURED LISTINGS -->
+<section id="listings">
+  <div class="section-header">
+    <div class="section-label">✨ Featured Properties</div>
+    <div class="section-title">Handpicked<br/>Farmhouses</div>
+    <div class="section-sub">Verified, reviewed, and loved by thousands of guests across India.</div>
+  </div>
+
+  <div class="listings-grid">
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#3a6b1a,#5a9e2f);">
+        🌾
+        <div class="card-badge">🏆 Top Rated</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Shankarpally, Hyderabad</div>
+        <div class="card-title">Green Valley Estate</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">🏊 Pool</span>
+          <span class="amenity-tag">🔥 Bonfire</span>
+          <span class="amenity-tag">🌿 6 Acres</span>
+          <span class="amenity-tag">🏡 8 Rooms</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹18,000</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 4.9 <span style="color:var(--muted);font-weight:400">(124)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#6b4a1a,#b07830);">
+        🌴
+        <div class="card-badge">🆕 New</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Moinabad, Hyderabad</div>
+        <div class="card-title">Mango Grove Retreat</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">🎪 Event Hall</span>
+          <span class="amenity-tag">🚜 Farm Tour</span>
+          <span class="amenity-tag">🍃 12 Acres</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹24,000</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 4.7 <span style="color:var(--muted);font-weight:400">(67)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#1a3d5c,#2e6e9e);">
+        🏞️
+        <div class="card-badge">💎 Premium</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Lonavala, Pune</div>
+        <div class="card-title">Misty Hills Farmhouse</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">♨️ Jacuzzi</span>
+          <span class="amenity-tag">🏊 Pool</span>
+          <span class="amenity-tag">🌄 Valley View</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹35,000</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 5.0 <span style="color:var(--muted);font-weight:400">(203)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#2d1a5c,#6a3ab5);">
+        🌺
+        <div class="card-badge">🔥 Popular</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Nandi Hills, Bangalore</div>
+        <div class="card-title">Lavender Bloom Estate</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">🌸 Flower Farm</span>
+          <span class="amenity-tag">🐄 Dairy Farm</span>
+          <span class="amenity-tag">🏕️ Camping</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹12,500</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 4.8 <span style="color:var(--muted);font-weight:400">(189)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#5c1a1a,#b53a3a);">
+        🍷
+        <div class="card-badge">🌟 Superhost</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Nashik, Maharashtra</div>
+        <div class="card-title">Vineyard Villa Nashik</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">🍇 Vineyard</span>
+          <span class="amenity-tag">🍷 Wine Tasting</span>
+          <span class="amenity-tag">🌅 Sunset Deck</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹28,000</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 4.9 <span style="color:var(--muted);font-weight:400">(91)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img-placeholder" style="background:linear-gradient(135deg,#1a4a3a,#2d8c6a);">
+        🌊
+        <div class="card-badge">🏖️ Beachside</div>
+        <div class="card-wishlist" onclick="toggleWish(this)">🤍</div>
+      </div>
+      <div class="card-body">
+        <div class="card-location">📍 Alibag, Mumbai</div>
+        <div class="card-title">Coconut Coast Farm</div>
+        <div class="card-amenities">
+          <span class="amenity-tag">🌊 Beach Access</span>
+          <span class="amenity-tag">🏄 Water Sports</span>
+          <span class="amenity-tag">🥥 Coconut Grove</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <span class="amount">₹22,000</span>
+            <span class="per"> / night</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="card-rating">⭐ 4.7 <span style="color:var(--muted);font-weight:400">(145)</span></div>
+            <button class="book-btn" onclick="openModal('book')">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories" id="categories">
+  <div class="section-header">
+    <div class="section-label">🏷️ Browse by Type</div>
+    <div class="section-title" style="color:white">Find Your<br/>Perfect Getaway</div>
+    <div class="section-sub">From poolside parties to peaceful retreats — we have it all.</div>
+  </div>
+  <div class="cat-grid">
+    <div class="cat-card"><div class="cat-icon">🏊</div><div class="cat-name">With Pool</div><div class="cat-count">482 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🎊</div><div class="cat-name">Party & Events</div><div class="cat-count">318 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🌿</div><div class="cat-name">Organic Farms</div><div class="cat-count">207 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🏕️</div><div class="cat-name">Camping</div><div class="cat-count">156 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🐄</div><div class="cat-name">Dairy Farms</div><div class="cat-count">124 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🏋️</div><div class="cat-name">Corporate Retreat</div><div class="cat-count">289 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">💒</div><div class="cat-name">Wedding Venues</div><div class="cat-count">97 properties</div></div>
+    <div class="cat-card"><div class="cat-icon">🌅</div><div class="cat-name">Hill & Valley</div><div class="cat-count">213 properties</div></div>
+  </div>
+</section>
+
+<!-- CITIES -->
+<section class="cities" id="cities">
+  <div class="section-header">
+    <div class="section-label">📍 Top Destinations</div>
+    <div class="section-title">Explore by City</div>
+    <div class="section-sub">Farmhouses near major cities — perfect for a quick escape.</div>
+  </div>
+  <div class="cities-grid">
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#2D5016,#4A7C2F)"><span class="city-emoji">🌿</span><div><div class="city-name">Hyderabad</div><div class="city-count">340 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#1a3d5c,#2e6e9e)"><span class="city-emoji">🌸</span><div><div class="city-name">Bangalore</div><div class="city-count">280 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#5c3a1a,#a06830)"><span class="city-emoji">🏔️</span><div><div class="city-name">Pune</div><div class="city-count">215 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#1a4a3a,#2d8c6a)"><span class="city-emoji">🌊</span><div><div class="city-name">Mumbai</div><div class="city-count">198 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#3a1a5c,#7a3aaa)"><span class="city-emoji">🦚</span><div><div class="city-name">Delhi NCR</div><div class="city-count">310 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#5c1a2d,#b53a6a)"><span class="city-emoji">🍇</span><div><div class="city-name">Nashik</div><div class="city-count">167 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#1a5c4a,#2eaa88)"><span class="city-emoji">🐘</span><div><div class="city-name">Coimbatore</div><div class="city-count">142 farms</div></div></div></div>
+    <div class="city-card"><div class="city-bg" style="background:linear-gradient(135deg,#4a3a1a,#8a6a2a)"><span class="city-emoji">🌾</span><div><div class="city-name">Jaipur</div><div class="city-count">189 farms</div></div></div></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="section-header">
+    <div class="section-label">⚡ Simple Process</div>
+    <div class="section-title">How FarmNest<br/>Works</div>
+    <div class="section-sub">Book your dream farmhouse in just a few steps.</div>
+  </div>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Search & Discover</h3>
+      <p>Browse hundreds of verified farmhouses filtered by location, dates, guests, and amenities.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Check & Compare</h3>
+      <p>Read real reviews, check photos, amenities, house rules, and pricing — all in one place.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Book Securely</h3>
+      <p>Pay securely via UPI, cards, or EMI. Instant confirmation or request-based booking.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Enjoy Your Stay</h3>
+      <p>Show up and unwind. Rate your experience and help others find their perfect farm.</p>
+    </div>
+  </div>
+</section>
+
+<!-- OWNER CTA -->
+<section class="owner-cta">
+  <div class="section-label" style="color:rgba(255,255,255,0.6)">🏡 For Property Owners</div>
+  <div class="section-title">Own a Farmhouse?<br/>Start Earning Today.</div>
+  <div class="section-sub">Join 2,400+ property owners already earning with FarmNest. List for free, set your own price, and we handle the bookings.</div>
+  <div class="cta-btns">
+    <button class="btn-white" onclick="openModal('owner')">List Your Property — It's Free</button>
+    <button class="btn-outline" onclick="showToast('📊 Earnings calculator coming soon!')">Calculate Earnings</button>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-header">
+    <div class="section-label">💬 Reviews</div>
+    <div class="section-title">Guests Love<br/>FarmNest</div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"We booked Green Valley for our family reunion — 40 people, 2 nights. Everything was perfect. The pool, the bonfire, the space. Absolutely loved it!"</div>
+      <div class="testi-author">
+        <div class="testi-avatar">R</div>
+        <div><div class="testi-name">Ramesh Chandra</div><div class="testi-loc">Hyderabad</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Our corporate offsite at Misty Hills was incredible. The team loved the valley view and the activities. Will definitely book again through FarmNest."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:var(--earth)">P</div>
+        <div><div class="testi-name">Priya Mehta</div><div class="testi-loc">Bangalore</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <div class="testi-text">"Found an amazing farm in Nashik for our anniversary. The wine tasting, the sunset deck — it was magical. Super easy to book and the host was wonderful."</div>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:#5c3a9e">A</div>
+        <div><div class="testi-name">Ananya & Karan</div><div class="testi-loc">Mumbai</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Farm<span>Nest</span></div>
+      <div class="footer-desc">India's largest farmhouse rental marketplace. Discover, book, and enjoy unique farm experiences across the country.</div>
+      <div class="footer-social">
+        <div class="social-btn">📘</div>
+        <div class="social-btn">📸</div>
+        <div class="social-btn">🐦</div>
+        <div class="social-btn">▶️</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>For Guests</h4>
+      <a href="#">Browse Farmhouses</a>
+      <a href="#">How it Works</a>
+      <a href="#">Guest Reviews</a>
+      <a href="#">Travel Insurance</a>
+      <a href="#">Gift Cards</a>
+    </div>
+    <div class="footer-col">
+      <h4>For Owners</h4>
+      <a href="#" onclick="openModal('owner')">List Your Property</a>
+      <a href="#">Owner Dashboard</a>
+      <a href="#">Pricing & Fees</a>
+      <a href="#">Host Resources</a>
+      <a href="#">Owner Stories</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About FarmNest</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Blog</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 FarmNest Technologies Pvt. Ltd. · Made with 🌿 in Hyderabad</div>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+
+  <!-- LOGIN / SIGNUP MODAL -->
+  <div class="modal" id="modal-login" style="display:none">
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'login-form')">Sign In</button>
+      <button class="tab" onclick="switchTab(this,'signup-form')">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <div class="modal-title">Welcome back!</div>
+      <div class="modal-sub">Sign in to manage bookings and wishlists.</div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••"/></div>
+      <button class="submit-btn" onclick="showToast('✅ Signed in successfully!')">Sign In</button>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="modal-title">Create Account</div>
+      <div class="modal-sub">Join thousands of happy guests.</div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Ravi"/></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Kumar"/></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 98765 43210"/></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Min. 8 characters"/></div>
+      <button class="submit-btn" onclick="showToast('🎉 Account created! Welcome to FarmNest!')">Create Account</button>
+    </div>
+  </div>
+
+  <!-- OWNER LISTING MODAL -->
+  <div class="modal" id="modal-owner" style="display:none">
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+    <div class="modal-title">List Your Property 🏡</div>
+    <div class="modal-sub">Start earning in minutes. Listing is completely free.</div>
+    <div class="form-row">
+      <div class="form-group"><label>Your Name</label><input type="text" placeholder="Suresh Reddy"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 98765 43210"/></div>
+    </div>
+    <div class="form-group"><label>Property Name</label><input type="text" placeholder="Sunrise Farmhouse"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>City</label><input type="text" placeholder="Hyderabad"/></div>
+      <div class="form-group"><label>Area</label><input type="text" placeholder="Shankarpally"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Total Acres</label><input type="number" placeholder="5"/></div>
+      <div class="form-group"><label>Max Guests</label><input type="number" placeholder="50"/></div>
+    </div>
+    <div class="form-group">
+      <label>Property Type</label>
+      <select>
+        <option>Select type</option>
+        <option>Farmhouse with Pool</option>
+        <option>Organic Farm</option>
+        <option>Event Venue</option>
+        <option>Vineyard / Orchard</option>
+        <option>Hill Farm</option>
+        <option>Beachside Farm</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Price per Night (₹)</label><input type="number" placeholder="15000"/></div>
+    <div class="form-group"><label>Tell us about your property</label><textarea placeholder="Describe your farmhouse — what makes it special, what amenities you offer..."></textarea></div>
+    <button class="submit-btn" onclick="showToast('🌿 Property submitted! Our team will contact you in 24 hours.')">Submit Property for Review</button>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="modal" id="modal-book" style="display:none">
+    <button class="modal-close" onclick="closeAllModals()">✕</button>
+    <div class="modal-title">Book This Farmhouse</div>
+    <div class="modal-sub">Fill in your details to confirm the booking.</div>
+    <div class="form-row">
+      <div class="form-group"><label>Check-in Date</label><input type="date"/></div>
+      <div class="form-group"><label>Check-out Date</label><input type="date"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Adults</label><input type="number" placeholder="4" min="1"/></div>
+      <div class="form-group"><label>Children</label><input type="number" placeholder="2" min="0"/></div>
+    </div>
+    <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full name"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input type="email" placeholder="email@example.com"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 98765 43210"/></div>
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select>
+        <option>UPI (GPay / PhonePe / Paytm)</option>
+        <option>Credit / Debit Card</option>
+        <option>Net Banking</option>
+        <option>EMI (No-Cost)</option>
+      </select>
+    </div>
+    <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:20px;font-size:14px;color:var(--text)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>2 nights × ₹18,000</span><span>₹36,000</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Service fee (10%)</span><span>₹3,600</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>GST (18%)</span><span>₹6,480</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding-top:10px;border-top:1px solid #e0dbd0"><span>Total</span><span>₹46,080</span></div>
+    </div>
+    <button class="submit-btn" onclick="showToast('🎉 Booking confirmed! Check your email for details.')">Confirm & Pay ₹46,080</button>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // Modal
+  function openModal(type) {
+    document.getElementById('modal-overlay').classList.add('active');
+    document.querySelectorAll('[id^="modal-"]').forEach(m => m.style.display = 'none');
+    document.getElementById('modal-' + type).style.display = 'block';
+  }
+  function closeAllModals() {
+    document.getElementById('modal-overlay').classList.remove('active');
+  }
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal-overlay')) closeAllModals();
+  }
+
+  // Tabs
+  function switchTab(btn, formId) {
+    btn.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const modal = btn.closest('.modal');
+    modal.querySelectorAll('[id$="-form"]').forEach(f => f.style.display = 'none');
+    document.getElementById(formId).style.display = 'block';
+  }
+
+  // Wishlist
+  function toggleWish(el) {
+    el.textContent = el.textContent === '🤍' ? '❤️' : '🤍';
+    showToast(el.textContent === '❤️' ? '❤️ Added to wishlist!' : '💔 Removed from wishlist');
+  }
+
+  // Toast
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Scroll nav effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.style.boxShadow = window.scrollY > 20 ? '0 4px 20px rgba(0,0,0,0.08)' : 'none';
+  });
+</script>
+</body>
+</html>
